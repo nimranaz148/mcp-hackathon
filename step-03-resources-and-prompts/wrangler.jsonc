@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-03",
+  "main": "src/index.ts",
+  // No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-11-28",
+  // Notes live in KV, not in the Worker's memory, so they survive between
+  // requests and between copies of the Worker. This namespace belongs to step 03
+  // alone, so notes saved while testing step 02 do not appear in step 03 (and the
+  // other way round) while both Workers are live for grading. The id is not a
+  // secret: it only names a namespace inside this account.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "4ef81bf13385417f8394fc5e3c7b6690"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
