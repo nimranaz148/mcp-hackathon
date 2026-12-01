@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  // No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+  "compatibility_date": "2026-11-28",
+  "vars": {
+    // Better Auth's public address: it is the OAuth issuer in every discovery
+    // document, so it must be the deployed URL, not a placeholder. Change it if
+    // you deploy under a different name than learn-mcp-step-04.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-04.stockroom-nimra.workers.dev"
+  },
+  // Notes live in KV, one namespace per step so the earlier steps stay testable.
+  // Keys are prefixed with the company and user (org:<orgId>:user:<userId>:note:<id>).
+  // The id is not a secret: it only names a namespace inside this account.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "36730e8e925646c4be8817a278497e3c"
+    }
+  ],
+  // D1 holds auth data only: users, sessions, OAuth clients, organizations.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "28c39699-09c8-43ce-8d1f-d3e8484b7175",
+      // Local development uses a separate SQLite file that `wrangler d1
+      // migrations apply --local` fills, so dev data never touches production.
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
