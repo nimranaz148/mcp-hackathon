@@ -1,0 +1,26 @@
+# Copy this file to `.dev.vars` for `npm run dev`, and never commit `.dev.vars`.
+#
+# Better Auth signs sessions and access tokens with this value, so it must be a
+# long random string (32+ bytes of hex is plenty) and different from production.
+# Generate one with:  node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+BETTER_AUTH_SECRET="replace-with-a-long-random-string"
+
+# The URL the local Worker is served from. Production sets this in
+# wrangler.jsonc as a plain variable, because it is public, not a secret.
+BETTER_AUTH_URL="http://localhost:8787"
+
+# New in step 05: the Neon Postgres connection string for business data.
+# Neon console -> your project -> Connect -> copy the connection string, and keep
+# the `?sslmode=require` part. It is a secret: `npm run db:migrate` and
+# `npm run db:seed` read it from this file, the deployed Worker gets it with
+# `wrangler secret put NEON_DATABASE_URL`.
+NEON_DATABASE_URL="postgresql://user:password@ep-xxxx-pooler.region.aws.neon.tech/neondb?sslmode=require"
+
+# New in step 07: one line per dedicated (enterprise) company database, used only by
+# `npm run db:migrate:all` on your machine (owner role). The Worker reaches a
+# dedicated database through its Hyperdrive binding, never through this file.
+# TENANT_DATABASE_URL_ACME="postgresql://owner:password@ep-yyyy.region.aws.neon.tech/acme?sslmode=require"
+
+# Optional, for the live cross-tenant suite (tests/tenancy/live.spec.ts): a dedicated
+# test database, as the CONNECTOR role (the owner role skips row-level security).
+# TENANCY_TEST_DEDICATED_URL="postgresql://stockroom_app:password@ep-zzzz.region.aws.neon.tech/tenancy_test?sslmode=require"
