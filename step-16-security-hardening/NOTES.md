@@ -14,6 +14,11 @@
 - `tests/security.spec.ts`. The sealed-state refusals were also run against the real SDK codec in Node: another user, another company, a different key, a forged body, a bad MAC, garbage and empty state are all refused, and a short key is rejected.
 - Typecheck passes.
 
+## Screenshots
+
+- `claude.png`: the audit log read back in Claude: tool calls on the company with who, what, outcome (27 succeeded, 1 failed because the plan does not include sales reports). Arguments and results are not recorded.
+- `claude-2.png`: a refused request. The user asks to remove `nimranaz14@gmail.com`, a person who belongs to a *different* company. The server refuses: that person is not a member of this company, and nothing changes.
+- `ci-tests.png`: the GitHub Actions test report for this step (security, injection and secrets tests).
 ## Still to do by hand
 
 1. `wrangler secret put REQUEST_STATE_SECRET` (and set it in `.dev.vars`), own D1 id, Neon branch `step-16`, migration 0015, deploy.
