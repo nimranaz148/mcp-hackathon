@@ -65,7 +65,10 @@ describe("destructive and spending tools ask first", () => {
   it("limits every writing tool with the per-user rate limit", () => {
     const writers = (all.match(/destructiveHint/g) ?? []).length;
     expect(writers).toBeGreaterThan(5);
-    expect((all.match(/await rateLimited\(tenant\)/g) ?? []).length).toBeGreaterThanOrEqual(10);
+    // Every tool that writes (readOnlyHint: false) must call the per-user rate limit.
+    const writing = (all.match(/readOnlyHint: false/g) ?? []).length;
+    expect(writing).toBeGreaterThan(5);
+    expect((all.match(/await rateLimited\(tenant\)/g) ?? []).length).toBe(writing);
   });
 });
 

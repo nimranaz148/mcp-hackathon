@@ -181,7 +181,9 @@ describe("secrets", () => {
   it("never passes the user's token on to another service", () => {
     for (const [path, source] of code) {
       if (path.endsWith("/index.ts")) continue; // reads the header once, to verify it
-      expect(source, `${path} must not forward an Authorization header`).not.toMatch(/headers[^;]*authorization/i);
+      // The one allowed Authorization header is our OWN Stripe secret key on the call to Stripe.
+      const withoutStripeKey = source.replace(/authorization: `Bearer \$\{env\.STRIPE_SECRET_KEY\}`/g, "");
+      expect(withoutStripeKey, `${path} must not forward an Authorization header`).not.toMatch(/headers[^;]*authorization/i);
     }
     // The only outbound calls are webhooks, and they carry our own signature, not the token.
     const delivery = code.find(([p]) => p.endsWith("/event-delivery.ts"))![1];

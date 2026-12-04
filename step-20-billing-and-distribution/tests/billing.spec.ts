@@ -231,8 +231,10 @@ describe("source checks", () => {
     const all = Object.values(sources).join("\n");
     const widgets = import.meta.glob("../widgets/src/**/*.tsx", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
     for (const text of [all, Object.values(widgets).join("\n")]) {
-      expect(text).not.toMatch(/card.?number|cvc|cvv|expiry|type="password"/i);
+      // Card fields only. (Token "expiry" in comments and Better Auth's own sign-in password box are not card forms.)
+      expect(text).not.toMatch(/card.?number|\bcvc\b|\bcvv\b|card.?expir/i);
     }
+    expect(Object.values(widgets).join("\n")).not.toMatch(/type="password"/i);
   });
 
   it("keeps Stripe keys in secrets, not in the config", () => {
