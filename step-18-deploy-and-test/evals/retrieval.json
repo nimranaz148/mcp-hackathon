@@ -1,0 +1,18 @@
+{
+  "$comment": "Twelve questions, six per company: five the policies answer and one they do not. `line` is the line of the rule in its policy file. CI fails if found-in-top-three or abstentions drop below `minimums`.",
+  "minimums": { "foundInTopThree": 1, "correctAbstentions": 1 },
+  "questions": [
+    { "id": "a1", "company": "a", "question": "How much discount can a salesperson give without approval?", "expect": { "document": "discounts", "line": 2 } },
+    { "id": "a2", "company": "a", "question": "Can a customer return opened goods for a cash refund?", "expect": { "document": "returns", "line": 3 } },
+    { "id": "a3", "company": "a", "question": "What are the standard payment terms?", "expect": { "document": "credit-terms", "line": 2 } },
+    { "id": "a4", "company": "a", "question": "Who must approve a credit limit above 500000 rupees?", "expect": { "document": "credit-terms", "line": 4 } },
+    { "id": "a5", "company": "a", "question": "How many days do customers have to return unopened goods?", "expect": { "document": "returns", "line": 2 } },
+    { "id": "a6", "company": "a", "question": "What is the dress code for the warehouse staff?", "expect": "abstain" },
+    { "id": "b1", "company": "b", "question": "How much discount can a salesperson give without approval?", "expect": { "document": "discounts", "line": 2 } },
+    { "id": "b2", "company": "b", "question": "What is the return window for unopened goods?", "expect": { "document": "returns", "line": 2 } },
+    { "id": "b3", "company": "b", "question": "What happens when an invoice is overdue for more than 15 days?", "expect": { "document": "credit-terms", "line": 3 } },
+    { "id": "b4", "company": "b", "question": "Do we pay return shipping?", "expect": { "document": "returns", "line": 5 } },
+    { "id": "b5", "company": "b", "question": "What credit limit does a new customer start with?", "expect": { "document": "credit-terms", "line": 6 } },
+    { "id": "b6", "company": "b", "question": "Which airline do sales staff use for travel?", "expect": "abstain" }
+  ]
+}

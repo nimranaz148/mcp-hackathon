@@ -1,0 +1,28 @@
+# Step 20 — Billing and distribution
+
+**Live server:** https://learn-mcp-step-20-staging.stockroom-nimra.workers.dev/mcp
+
+> **How this was deployed.** To fit the time, steps 06 to 20 were deployed **once**, as a single combined build (the step 20 code, which contains every tool, widget and extension of steps 06 to 19) on the staging Worker above. The screenshots in this folder were taken against that server, so everything this step adds is in it. Step 20's own code is in this folder, at its tag; the other steps' extras are simply also present on the live server.
+
+## What is built (code only)
+
+- `db/migrations/0016_billing.sql`: `public.plans` (free / pro / business), `sales.company_plan` (forced RLS), `public.billing_links` and `public.stripe_events` (deliberately outside RLS, explained in the migration and BILLING.md).
+- `src/billing-logic.ts` (pure, unit-tested and run in Node): plans, usage, "all or nothing" consumption, large-share rule, **Stripe signature check**, and `decideEvent` (duplicate, unknown company, older event, plan change, cancellation).
+- `src/billing.ts`: `meter()`, `planAllows()`, Stripe Checkout session creation over the REST API (recorded in `billing_links`), and `POST /stripe/webhook` (verify signature -> find company from OUR record -> apply -> Durable Object -> record event id last).
+- `src/user-state.ts`: the company's object (`org:<orgId>`) holds the plan and monthly usage (`useUnits` counts one call at a time).
+- `src/secure.ts`: the plan check at the start of **every** tool call (except `get_my_plan`, `upgrade_plan`); also copies each tool's `title` into `annotations.title` (directory requirement).
+- `src/billing-tools.ts`: `get_my_plan` (with the `PlanStatus` widget) and admin-only `upgrade_plan` (URL-mode elicitation where supported, plain link otherwise; the plan changes only when Stripe's webhook says so). No card field anywhere.
+- Plan features enforced: `bulk_import_orders`, `start_sales_report`, `generate_sales_report` check the plan and cost units; the import consumer and the report Workflow **re-check the plan at run time**, so a cancellation stops queued work. A report using a large share of the allowance asks for a typed `YES` first.
+- `BILLING.md`, `DISTRIBUTION.md` (completed checklist, privacy and terms **drafts**, reviewer-account plan, and a list of what is still missing), `tests/billing.spec.ts`.
+- Typecheck passes (Worker and widgets); widgets build; billing logic run in Node.
+
+## Housekeeping done in this step
+
+- `test/matrix.spec.ts` in steps 07-20 now scans every source file that registers a tool or touches business data (it had stayed on a list of four files); `tests/tenancy/isolation.spec.ts` now also recognises `alter table ... force row level security` (later migrations use it) and lists the billing exceptions.
+
+## Still to do by hand (credentials, accounts)
+
+1. Stripe **test mode** account: create the Pro and Business products and prices, put the price ids in `wrangler.jsonc` `vars` (replace `price_TODO`), `wrangler secret put STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`, add the webhook endpoint (`/stripe/webhook`, events: `checkout.session.completed`, `customer.subscription.deleted`, `customer.subscription.updated`).
+2. Own D1 id, Neon branch, migrations (0016), deploy.
+3. Test-mode purchase with the test card; hit the free limit, upgrade, check `get_my_plan`; cancel in Stripe and watch an import or report stop.
+4. Work through the "still missing" list in `DISTRIBUTION.md`; screenshots; project defence is not a milestone for this step.

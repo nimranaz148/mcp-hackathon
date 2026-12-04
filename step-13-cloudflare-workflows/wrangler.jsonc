@@ -1,0 +1,79 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-13",
+	"main": "src/index.ts",
+	// No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+	"compatibility_date": "2026-12-02",
+	"vars": {
+		// Better Auth's public address: it is the OAuth issuer in every discovery
+		// document, so it must be the deployed URL, not a placeholder. Change it if
+		// you deploy under a different name than learn-mcp-step-13.
+		"BETTER_AUTH_URL": "https://learn-mcp-step-13.stockroom-nimra.workers.dev"
+	},
+	// Business data lives in Neon Postgres (see src/db.ts). The connection string
+	// is a secret, set with `wrangler secret put NEON_DATABASE_URL`, so it never
+	// appears in this file.
+	//
+	// KV holds only the per-company settings cache (`org:<orgId>:settings`). No id:
+	// Wrangler provisions the namespace on first deploy and fills it in.
+	"kv_namespaces": [{ "binding": "SETTINGS_KV" }],
+	//
+	// D1 holds auth data only: users, sessions, OAuth clients, organizations.
+	// TODO (credentials step): this step needs its own D1 database. Run
+	// `wrangler d1 create learn-mcp-step-13-auth` and paste the new id below; the
+	// id here is still step 6's, so deploying now would share step 6's auth data.
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-13-auth",
+			"database_id": "f96435e2-af5d-46f9-97da-559c346c29d2",
+			// Local development uses a separate SQLite file that `wrangler d1
+			// migrations apply --local` fills, so dev data never touches production.
+			"migrations_dir": "migrations"
+		}
+	],
+	// Hyperdrive pools connections to Neon. Create it later with
+	// `wrangler hyperdrive create learn-mcp-step-13 --connection-string=...
+	//  --caching-disabled` (caching must stay OFF: a cache that ignores
+	// app.tenant_id could hand one company another's rows), then paste its id here
+	// and uncomment. src/router.ts already prefers the binding when it exists.
+	// An enterprise company gets its own config the same way, with a binding named
+	// HYPERDRIVE_<COMPANY> that its row in `public.tenants` points at:
+	// "hyperdrive": [
+	//   { "binding": "HYPERDRIVE", "id": "<shared-hyperdrive-id>" },
+	//   { "binding": "HYPERDRIVE_ACME", "id": "<acme-hyperdrive-id>" }
+	// ],
+	// Durable Objects: one UserState per signed-in user (draft order + rate limit),
+	// named org:<orgId>:user:<userId> by the Worker, never from tool input. SQLite-backed.
+	"durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+	// Queues: bulk order imports. This Worker is the producer (bulk_import_orders) and
+	// the consumer (queue() in src/index.ts). Create both queues first:
+	//   wrangler queues create order-imports
+	//   wrangler queues create order-imports-dlq
+	"queues": {
+		"producers": [{ "binding": "ORDER_IMPORTS", "queue": "order-imports" }],
+		"consumers": [
+			{
+				"queue": "order-imports",
+				// Up to 10 messages (500 rows) per call, or whatever arrived in 5 seconds.
+				"max_batch_size": 10,
+				"max_batch_timeout": 5,
+				// A failed message is tried 3 more times, then moved to the dead-letter
+				// queue, where it waits for a person to look at it instead of being lost.
+				"max_retries": 3,
+				"dead_letter_queue": "order-imports-dlq"
+			}
+		]
+	},
+	// Workflows: one durable run per sales report (src/report-workflow.ts).
+	"workflows": [
+		{ "name": "generate-sales-report", "binding": "SALES_REPORT", "class_name": "GenerateSalesReport" }
+	],
+	// Workers AI, for bge-m3 embeddings (src/embed.ts). Billed per use, and it
+	// always runs on Cloudflare's network, even under `wrangler dev`.
+	"ai": { "binding": "AI" },
+	"observability": {
+		"enabled": true
+	}
+}

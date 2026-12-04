@@ -1,0 +1,108 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// Three environments from one file:
+	//   dev         npm run dev               (this top level; local, nothing deployed)
+	//   staging     npm run deploy:staging
+	//   production  npm run deploy:production
+	// There is deliberately no plain "wrangler deploy": "npm run deploy" refuses, so
+	// the top level can never be deployed by accident.
+	"name": "learn-mcp-step-19-dev",
+	"main": "src/index.ts",
+	// No nodejs_compat flag: Node.js compatibility is on by default from 2026-08-04.
+	"compatibility_date": "2026-12-02",
+	"vars": { "BETTER_AUTH_URL": "http://localhost:8787" },
+	"kv_namespaces": [{ "binding": "SETTINGS_KV" }],
+	"d1_databases": [
+		{ "binding": "AUTH_DB", "database_name": "learn-mcp-step-19-auth-dev", "database_id": "local-dev-only", "migrations_dir": "migrations" }
+	],
+	"durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+	"queues": {
+		"producers": [
+			{ "binding": "ORDER_IMPORTS", "queue": "order-imports-dev" },
+			{ "binding": "SALES_EVENTS", "queue": "sales-events-dev" }
+		],
+		"consumers": [
+			{ "queue": "order-imports-dev", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 3 },
+			{ "queue": "sales-events-dev", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 4 }
+		]
+	},
+	"workflows": [{ "name": "generate-sales-report-dev", "binding": "SALES_REPORT", "class_name": "GenerateSalesReport" }],
+	"ai": { "binding": "AI" },
+	// Hyperdrive (pooled Neon connections, caching OFF) is bound per environment once
+	// created: wrangler hyperdrive create <name> --connection-string=... --caching-disabled
+	// Logs and traces are inherited by every environment.
+	"observability": {
+		"enabled": true,
+		"head_sampling_rate": 1,
+		"logs": { "enabled": true, "invocation_logs": true },
+		"traces": { "enabled": true }
+	},
+	"env": {
+		"staging": {
+			// Staging: deployed from main by CI, tested by the evals, safe to break.. Bindings are NOT inherited from the top level in Wrangler, so each
+			// environment repeats every binding, with its OWN resources (never shared with
+			// another environment) so a test or a bad migration can never touch production.
+			"name": "learn-mcp-step-19-staging",
+			"vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-19-staging.stockroom-nimra.workers.dev" },
+			"kv_namespaces": [{ "binding": "SETTINGS_KV" }],
+			"d1_databases": [
+				{
+					"binding": "AUTH_DB",
+					"database_name": "learn-mcp-step-19-auth-staging",
+					// TODO (credentials step): wrangler d1 create learn-mcp-step-19-auth-staging, paste the id.
+					"database_id": "<d1-id-for-staging>",
+					"migrations_dir": "migrations"
+				}
+			],
+			"durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+			"migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+			"queues": {
+				"producers": [
+					{ "binding": "ORDER_IMPORTS", "queue": "order-imports-staging" },
+					{ "binding": "SALES_EVENTS", "queue": "sales-events-staging" }
+				],
+				"consumers": [
+					{ "queue": "order-imports-staging", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 3, "dead_letter_queue": "order-imports-dlq-staging" },
+					{ "queue": "sales-events-staging", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 4, "dead_letter_queue": "sales-events-dlq-staging" }
+				]
+			},
+			"workflows": [{ "name": "generate-sales-report-staging", "binding": "SALES_REPORT", "class_name": "GenerateSalesReport" }],
+			"ai": { "binding": "AI" }
+		},
+		"production": {
+			// Production: deployed only after the evals pass and a person approves.. Bindings are NOT inherited from the top level in Wrangler, so each
+			// environment repeats every binding, with its OWN resources (never shared with
+			// another environment) so a test or a bad migration can never touch production.
+			"name": "learn-mcp-step-19",
+			"vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-19.stockroom-nimra.workers.dev" },
+			"kv_namespaces": [{ "binding": "SETTINGS_KV" }],
+			"d1_databases": [
+				{
+					"binding": "AUTH_DB",
+					"database_name": "learn-mcp-step-19-auth",
+					// TODO (credentials step): wrangler d1 create learn-mcp-step-19-auth, paste the id.
+					"database_id": "<d1-id-for-production>",
+					"migrations_dir": "migrations"
+				}
+			],
+			"durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }] },
+			"migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+			"queues": {
+				"producers": [
+					{ "binding": "ORDER_IMPORTS", "queue": "order-imports" },
+					{ "binding": "SALES_EVENTS", "queue": "sales-events" }
+				],
+				"consumers": [
+					{ "queue": "order-imports", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 3, "dead_letter_queue": "order-imports-dlq" },
+					{ "queue": "sales-events", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 4, "dead_letter_queue": "sales-events-dlq" }
+				]
+			},
+			"workflows": [{ "name": "generate-sales-report", "binding": "SALES_REPORT", "class_name": "GenerateSalesReport" }],
+			// Custom domain (TODO, credentials step): the domain must be on your Cloudflare account.
+			// Then set BETTER_AUTH_URL above to https://mcp.<your-domain> and add, after "ai":
+			//   "routes": [{ "pattern": "mcp.<your-domain>", "custom_domain": true }]
+			"ai": { "binding": "AI" }
+		}
+	}
+}

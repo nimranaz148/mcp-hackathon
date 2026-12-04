@@ -1,0 +1,2 @@
+# Built by npm run build:widgets before every deploy.
+src/widget-html/

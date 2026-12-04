@@ -1,0 +1,25 @@
+{
+  "$comment": "20 dashboard prompts. expectTool is the first tool; expectArgs a subset of its arguments; the widget is derived from the tool (WIDGET_BY_TOOL). Run with: npm run evals -- --file evals/dashboard-prompts.json",
+  "prompts": [
+    { "id": "d01", "role": "manager", "prompt": "How is the business doing?", "expectTool": "show_sales_dashboard", "expectArgs": { "focus": "overview" } },
+    { "id": "d02", "role": "manager", "prompt": "Give me a quick overview of our sales.", "expectTool": "show_sales_dashboard", "expectArgs": { "focus": "overview" } },
+    { "id": "d03", "role": "manager", "prompt": "Show me the sales dashboard for 2026.", "expectTool": "show_sales_dashboard", "expectArgs": { "year": 2026 } },
+    { "id": "d04", "role": "manager", "prompt": "Are sales going up or down?", "expectTool": "show_sales_dashboard", "expectArgs": { "focus": "trend" } },
+    { "id": "d05", "role": "manager", "prompt": "Which month was our best?", "expectTool": "show_sales_dashboard", "expectArgs": { "focus": "trend" } },
+    { "id": "d06", "role": "manager", "prompt": "How did sales change month by month this year?", "expectTool": "show_sales_dashboard", "expectArgs": { "focus": "trend", "year": 2026 } },
+    { "id": "d07", "role": "manager", "prompt": "What are our best sellers?", "expectTool": "show_sales_dashboard", "expectArgs": { "focus": "products" } },
+    { "id": "d08", "role": "manager", "prompt": "Which products should we stock more of?", "expectTool": "show_sales_dashboard", "expectArgs": { "focus": "products" } },
+    { "id": "d09", "role": "manager", "prompt": "Who are our biggest customers?", "expectTool": "show_sales_dashboard", "expectArgs": { "focus": "customers" } },
+    { "id": "d10", "role": "manager", "prompt": "Is any one customer too much of our revenue?", "expectTool": "show_sales_dashboard", "expectArgs": { "focus": "customers" } },
+    { "id": "d11", "role": "manager", "prompt": "List the orders from last week.", "expectTool": "list_orders" },
+    { "id": "d12", "role": "manager", "prompt": "What was the exact revenue for each product?", "expectTool": "get_sales_summary", "expectArgs": { "groupBy": "product" } },
+    { "id": "d13", "role": "staff", "prompt": "I want to record a sale, open the form.", "expectTool": "show_order_form" },
+    { "id": "d14", "role": "manager", "prompt": "Do a monthly sales review for me.", "expectTool": "get_company_settings" },
+    { "id": "d15", "role": "manager", "prompt": "Make me a full-year sales report for 2026 to share with the board.", "expectTool": "generate_sales_report", "expectArgs": { "year": 2026 } },
+    { "id": "d16", "role": "manager", "prompt": "Give me the big picture for 2025.", "expectTool": "show_sales_dashboard", "expectArgs": { "year": 2025 } },
+    { "id": "d17", "role": "manager", "prompt": "How are we doing compared to last month?", "expectTool": "show_sales_dashboard", "expectArgs": { "focus": "trend" } },
+    { "id": "d18", "role": "manager", "prompt": "Show a dashboard of our top customers in 2026.", "expectTool": "show_sales_dashboard", "expectArgs": { "focus": "customers", "year": 2026 } },
+    { "id": "d19", "role": "manager", "prompt": "What is our average order value?", "expectTool": "show_sales_dashboard", "expectArgs": { "focus": "overview" } },
+    { "id": "d20", "role": "manager", "prompt": "What happened in the business recently?", "expectTool": "list_recent_events" }
+  ]
+}

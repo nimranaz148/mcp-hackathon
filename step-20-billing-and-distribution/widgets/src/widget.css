@@ -1,0 +1,77 @@
+/* Colours are tokens, redefined for dark mode, so a widget matches the host. The
+   host's theme arrives as data-theme (see host.tsx); the media query covers the
+   moment before it does. */
+:root {
+  --bg: #ffffff;
+  --surface: #f6f7f9;
+  --text: #1c2024;
+  --muted: #5f6872;
+  --border: #dde1e6;
+  --accent: #2f6fdb;
+  --accent-text: #ffffff;
+  --danger: #b3261e;
+  --ok: #1b7a43;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1b1d21;
+    --surface: #24272c;
+    --text: #e8eaed;
+    --muted: #9aa3ad;
+    --border: #353a41;
+    --accent: #6ea0ff;
+    --accent-text: #0d1b33;
+    --danger: #ff8a80;
+    --ok: #66d19e;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1b1d21;
+  --surface: #24272c;
+  --text: #e8eaed;
+  --muted: #9aa3ad;
+  --border: #353a41;
+  --accent: #6ea0ff;
+  --accent-text: #0d1b33;
+  --danger: #ff8a80;
+  --ok: #66d19e;
+}
+
+html, body { background: transparent; }
+body { margin: 0; padding: 12px; color: var(--text); }
+h2 { font-size: 15px; margin: 0 0 8px; }
+.muted { color: var(--muted); }
+.error { color: var(--danger); }
+.ok { color: var(--ok); }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+button, select, input {
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px;
+}
+button { cursor: pointer; }
+button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+button:disabled { opacity: 0.6; cursor: default; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+
+.bar-row { display: grid; grid-template-columns: minmax(90px, 30%) 1fr auto; gap: 8px; align-items: center; margin: 4px 0; }
+.bar-track { background: var(--surface); border-radius: 4px; height: 16px; }
+.bar { background: var(--accent); height: 100%; border-radius: 4px; min-width: 2px; }
+
+label { display: grid; gap: 4px; margin: 8px 0; font-weight: 600; font-size: 12px; color: var(--muted); }
+label > * { font-weight: 400; color: var(--text); }
+
+/* KPI cards and the dashboard grid (step 19). */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.kpi-label { color: var(--muted); font-size: 12px; font-weight: 600; }
+.kpi-value { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kpi-hint { font-size: 12px; }
+.dash > section { margin-bottom: 16px; }

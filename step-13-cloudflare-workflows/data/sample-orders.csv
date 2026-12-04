@@ -1,0 +1,8 @@
+customer_id,product_id,quantity,ordered_on
+cus-karachi-foods,prd-basmati-rice-25kg,10,2026-12-01
+cus-zam-zam-traders,prd-sugar-5kg,4,2026-12-01
+cus-karachi-foods,prd-tea-500g,abc,2026-12-02
+cus-nobody,prd-tea-500g,2,2026-12-02
+cus-sindh-sweets,prd-no-such-product,1,2026-12-03
+cus-sindh-sweets,prd-ghee-1kg,3,2026-31-99
+cus-chenab-store,prd-lentils-5kg,6,2026-12-04
