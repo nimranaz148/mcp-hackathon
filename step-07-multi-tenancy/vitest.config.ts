@@ -11,6 +11,9 @@ export default defineConfig(async () => {
     plugins: [
       cloudflareTest({
         wrangler: { configPath: "./wrangler.jsonc" },
+        // The Workers AI binding is always "remote", which needs a Cloudflare API token. The tests
+        // never call the real model (they use the deterministic test embedder), so stay local.
+        remoteBindings: false,
         miniflare: { bindings: { TEST_MIGRATIONS: migrations } },
       }),
     ],

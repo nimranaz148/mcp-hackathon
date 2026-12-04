@@ -80,4 +80,9 @@ Not built. With Better Auth's `@better-auth/sso` plugin, a company's OIDC provid
 | No company set | Zero rows | `live.spec.ts` |
 | Dedicated company's rows in the shared database | None | `live.spec.ts` |
 
-_Results of the last run: not recorded yet. Fill this in after `npm test` passes with both test databases configured._
+**Results of the last run** (GitHub Actions, Linux, Workers runtime; run 6232669):
+
+- **65 tests passed, 5 skipped, 0 failed**, across 7 test files.
+- The 5 skipped are the live suite (`tests/tenancy/live.spec.ts`): it needs a shared and a dedicated Neon database, both reached as the connector role, and skips itself without them. It has **not** been run: no dedicated-tier database was created in this bootcamp run. The dedicated tier is therefore implemented and unit-tested (router, fail-closed binding, tier lookup) but not exercised against a real second database.
+- Everything else passed, including: removed member's token refused on the next call, demoted admin loses admin tools, a token naming another company refused, no tool schema accepts a company or user id, every created table is under forced row-level security, KV keys are company-scoped, and a dedicated binding that is missing or misnamed fails closed.
+- By hand, in Claude: a second user in a second company asks for recent orders and gets "No orders matched", while the first user sees their 152 orders (`claude-3.png`).
