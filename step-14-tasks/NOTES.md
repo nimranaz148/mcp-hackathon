@@ -31,6 +31,11 @@ Also note: this step does not make `tools/call` itself return a `resultType: "ta
 The Workflow asks `currentRole` (`src/authority.ts`) before the actions that matter: at the start (is the starter still a member?) and again at publish (is the approver still an admin, and the starter still a member?), because either may change while it waits up to 7 days. `tests/report-authority.spec.ts` changes membership after the work started and checks the next look sees it: a removed starter is refused, an approver demoted while the report waited is no longer an admin, a member of another company is refused, and a current member or admin is accepted. These run against the real test D1 database in CI.
 
 **A bug these tests were written against:** `currentRole` used to treat every role other than "member" as "admin", so a `viewer` (or any role added later) would have been an admin. It now maps only `admin` and `owner` to admin and `member` to member, and anything else gets no access (this also affects steps 14 to 20, which share the file). The live staging Worker was deployed before this fix and has not been redeployed yet.
+## Screenshots
+
+- `claude.png`: a 2026 sales report started as a **task**: it finished building and is `pending_approval`, step `waiting-for-approval`, with its task id.
+- `claude-2.png`: "Approve that report." The same task id is now `published`.
+- Both were taken against the combined staging Worker (step 20's code), where the Task is backed by the step 13 Workflow. Tasks support in clients is still rolling out, so Claude drove the task through the report tools and the task id.
 ## Still to do by hand
 
 1. Own D1 id, Neon branch `step-14`, migrations (0013), deploy.
