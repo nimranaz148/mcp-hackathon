@@ -67,7 +67,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - name: Evals against staging (blocks the release if the pass rate drops below 90%)
+      - name: "Evals against staging (blocks the release if the pass rate drops below 90%)"
         run: npm run evals -- --min 0.9
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -96,5 +96,5 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Smoke test production (if this fails, roll back: see RELEASE.md)
+      - name: "Smoke test production (if this fails, roll back, see RELEASE.md)"
         run: npm run smoke -- ${{ vars.PRODUCTION_URL }}
