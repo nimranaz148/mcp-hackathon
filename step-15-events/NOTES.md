@@ -31,6 +31,14 @@ Events (`io.modelcontextprotocol/events`) is Beta. Record here what the [client 
 2. The event only carries `{month, total, threshold}`; it is not an instruction. The app tells the user and offers a follow-up.
 3. The user says "yes, review December": the model loads the `monthly-sales-review` skill, calls `generate_sales_report` (a task with the `TaskStatus` widget) and `get_sales_summary` (the `SalesChart` widget). The tools check the caller's rights again.
 
+## Client support status (what was actually seen)
+
+The Events extension (`io.modelcontextprotocol/events`) is Beta. Neither client pushed or polled events by itself in these tests, so the working path in both is the fallback tool `list_recent_events`, which reads the same event feed. I did not re-check the [client support matrix](https://modelcontextprotocol.io/extensions/client-matrix) on the day of testing, so the support status of each client is **not verified here**. The wire formats (poll and webhook) were built from the extensions overview pages only, and are isolated in one file so they can be corrected against the full spec.
+
+## Screenshots
+
+- `claude.png`: "What happened lately? Any new orders?" in Claude: `list_recent_events` returns the new order (ord-9cf31e37, Karachi Foods, 29,500) that was created earlier through the order form, and says no sales-threshold events exist yet.
+- `chatgpt.png`: the same question in ChatGPT.
 ## Still to do by hand
 
 1. `wrangler queues create sales-events` and `sales-events-dlq`; own D1 id; Neon branch `step-15`; migration 0014; deploy.
