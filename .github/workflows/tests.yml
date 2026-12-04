@@ -1,0 +1,70 @@
+name: tests (steps 06 to 21)
+
+# Runs each step's tests in the Workers runtime on Linux, because workerd does not run on
+# every Windows machine. One job per step, so a failure names the step. No secrets are
+# needed: the live cross-tenant suites skip themselves without a database URL, and search
+# tests use the deterministic test embedder.
+#
+# To run it: push to your fork, then open the Actions tab. Fix what fails, push again.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        step:
+          - step-06-neon-production
+          - step-07-multi-tenancy
+          - step-08-semantic-search-pgvector
+          - step-09-generative-ui-mcp-apps
+          - step-10-skills-over-mcp
+          - step-11-durable-objects
+          - step-12-queues
+          - step-13-cloudflare-workflows
+          - step-14-tasks
+          - step-15-events
+          - step-16-security-hardening
+          - step-17-testing-and-observability
+          - step-18-deploy-and-test
+          - step-19-generative-ui-dashboard
+          - step-20-billing-and-distribution
+          - step-21-capstone-mcp-app
+    steps:
+      - uses: actions/checkout@v4
+      # A step that is not committed yet is skipped, so the workflow can grow one step at a time.
+      - name: Is this step in the repo?
+        id: exists
+        run: |
+          if [ -f "${{ matrix.step }}/package.json" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; echo "${{ matrix.step }} is not committed yet: skipped"; fi
+      - uses: actions/setup-node@v4
+        if: steps.exists.outputs.ok == 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ matrix.step }}/package-lock.json
+      - run: npm ci
+        if: steps.exists.outputs.ok == 'true'
+        working-directory: ${{ matrix.step }}
+      - name: Type-check
+        run: npx tsc --noEmit
+        if: steps.exists.outputs.ok == 'true'
+        working-directory: ${{ matrix.step }}
+      - name: Type-check the widgets
+        run: npx tsc -p widgets
+        if: ${{ steps.exists.outputs.ok == 'true' && hashFiles(format('{0}/widgets/tsconfig.json', matrix.step)) != '' }}
+        working-directory: ${{ matrix.step }}
+      - name: Retrieval eval (test embedder)
+        run: npm run eval:retrieval
+        if: ${{ steps.exists.outputs.ok == 'true' && hashFiles(format('{0}/scripts/eval-retrieval.mjs', matrix.step)) != '' }}
+        working-directory: ${{ matrix.step }}
+      - name: Tests
+        run: npm test
+        if: steps.exists.outputs.ok == 'true'
+        working-directory: ${{ matrix.step }}
+        env:
+          EMBEDDER: test

@@ -1,0 +1,107 @@
+name: step-18 release
+
+# test -> deploy to staging -> evals against staging -> (a person approves) -> deploy to production -> smoke test
+#
+# Needs these in GitHub: Settings -> Secrets and variables -> Actions
+#   secrets:    CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID   (a token that may edit Workers; use a separate one per environment if you can)
+#               ANTHROPIC_API_KEY, STAGING_MCP_URL, STAGING_MCP_TOKEN   (for the evals; a TEST user of a TEST company)
+#   variables:  STAGING_URL, PRODUCTION_URL                   (each Worker's public base URL, no /mcp)
+# and Settings -> Environments: create `staging` and `production`, and add yourself as a
+# REQUIRED REVIEWER on `production`: that is the manual approval.
+# Secrets for the Worker itself (BETTER_AUTH_SECRET, NEON_DATABASE_URL, REQUEST_STATE_SECRET)
+# are set once with `wrangler secret put ... --env <name>` and never touch CI.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "step-18-deploy-and-test/**"
+      - ".github/workflows/step-18-release.yml"
+  pull_request:
+    paths:
+      - "step-18-deploy-and-test/**"
+
+concurrency:
+  group: step-18-release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: step-18-deploy-and-test
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit && npx tsc -p widgets
+      - run: npm run eval:retrieval
+      - run: npm test
+        env:
+          EMBEDDER: test
+
+  deploy-staging:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npm run deploy:staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - run: npm run smoke -- ${{ vars.STAGING_URL }}
+
+  evals:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Evals against staging (blocks the release if the pass rate drops below 90%)
+        run: npm run evals -- --min 0.9
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          STAGING_MCP_URL: ${{ secrets.STAGING_MCP_URL }}
+          STAGING_MCP_TOKEN: ${{ secrets.STAGING_MCP_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: step-18-deploy-and-test/evals/results.md
+
+  deploy-production:
+    needs: evals
+    runs-on: ubuntu-latest
+    # Required reviewers on this environment make the run wait for a person's approval.
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+      - run: npm ci
+      - run: npm run deploy:production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Smoke test production (if this fails, roll back: see RELEASE.md)
+        run: npm run smoke -- ${{ vars.PRODUCTION_URL }}
