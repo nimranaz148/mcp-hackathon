@@ -11,14 +11,8 @@ name: step-18 release
 # Secrets for the Worker itself (BETTER_AUTH_SECRET, NEON_DATABASE_URL, REQUEST_STATE_SECRET)
 # are set once with `wrangler secret put ... --env <name>` and never touch CI.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "step-18-deploy-and-test/**"
-      - ".github/workflows/step-18-release.yml"
-  pull_request:
-    paths:
-      - "step-18-deploy-and-test/**"
+  # Manual for now: run it from the Actions tab once the Cloudflare and GitHub secrets above exist.
+  workflow_dispatch:
 
 concurrency:
   group: step-18-release
