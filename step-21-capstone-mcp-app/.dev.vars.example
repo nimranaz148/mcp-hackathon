@@ -1,0 +1,22 @@
+# Copy this file to `.dev.vars` for `npm run dev`, and never commit `.dev.vars`.
+#
+# Better Auth signs sessions and tokens with this: 32+ random bytes of hex, different in production.
+#   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+BETTER_AUTH_SECRET="replace-with-a-long-random-string"
+BETTER_AUTH_URL="http://localhost:8787"
+
+# The Neon connection string for the CONNECTOR role (inventory_app: no BYPASSRLS, no schema rights).
+# The Worker uses it. In production: wrangler secret put NEON_DATABASE_URL --env <name>
+NEON_DATABASE_URL="postgresql://inventory_app:password@ep-xxxx-pooler.region.aws.neon.tech/neondb?sslmode=require"
+
+# The HMAC key that seals confirmation state (32+ characters).
+REQUEST_STATE_SECRET="replace-with-a-long-random-string-of-32-or-more-chars"
+
+# Only for the scripts on your machine (migrations and seeding), the OWNER role's connection string:
+# NEON_DATABASE_URL_STAGING=""
+# NEON_DATABASE_URL_PRODUCTION=""
+
+# Only for `npm run evals` (a few cents a run). Point it at STAGING, never production.
+# ANTHROPIC_API_KEY=""
+# STAGING_MCP_URL="https://learn-mcp-step-21-staging.<your-subdomain>.workers.dev/mcp"
+# STAGING_MCP_TOKEN=""

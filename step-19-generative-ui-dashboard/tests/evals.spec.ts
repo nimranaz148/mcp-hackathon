@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { argsMatch, resultsTable, scoreEval, WIDGET_BY_TOOL } from "../evals/score.mjs";
 import promptsFile from "../evals/prompts.json";
+import dashboardFile from "../evals/dashboard-prompts.json";
 
 type Entry = { id: string; role: string; prompt: string; expectTool: string; expectArgs?: Record<string, unknown> };
 const prompts = promptsFile.prompts as Entry[];
@@ -26,7 +27,8 @@ describe("the eval set", () => {
   });
 
   it("covers the widget tools, so the expected screen can be checked", () => {
-    const covered = new Set(prompts.map((p) => p.expectTool));
+    // The widget tools are covered by the main set and the dashboard set together.
+    const covered = new Set([...prompts, ...(dashboardFile.prompts as Entry[])].map((p) => p.expectTool));
     for (const tool of Object.keys(WIDGET_BY_TOOL)) expect(covered.has(tool), `no prompt for ${tool}`).toBe(true);
   });
 

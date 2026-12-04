@@ -1,0 +1,25 @@
+{
+  "$comment": "20 realistic prompts from staff and managers, with the expected first tool (and some arguments). The screen is derived from the tool (WIDGET_BY_TOOL in score.mjs). Writing prompts run against STAGING only: npm run evals",
+  "prompts": [
+    { "id": "i01", "role": "staff", "prompt": "What do we have in stock?", "expectTool": "list_products" },
+    { "id": "i02", "role": "staff", "prompt": "What is running low?", "expectTool": "list_products", "expectArgs": { "lowOnly": true } },
+    { "id": "i03", "role": "staff", "prompt": "How many bags of basmati rice are left, and when did we last receive some?", "expectTool": "get_stock" },
+    { "id": "i04", "role": "staff", "prompt": "I sold 5 sacks of sugar, record it.", "expectTool": "record_stock_movement", "expectArgs": { "reason": "sale" } },
+    { "id": "i05", "role": "staff", "prompt": "A pallet of soap got water damaged, remove 40 from stock.", "expectTool": "record_stock_movement", "expectArgs": { "reason": "adjustment", "delta": -40 } },
+    { "id": "i06", "role": "staff", "prompt": "We counted 52 boxes of tea on the shelf, fix the stock.", "expectTool": "record_stock_movement", "expectArgs": { "reason": "count" } },
+    { "id": "i07", "role": "staff", "prompt": "Who are our suppliers and how long do they take?", "expectTool": "list_suppliers" },
+    { "id": "i08", "role": "staff", "prompt": "What should we reorder this week?", "expectTool": "show_reorder_form" },
+    { "id": "i09", "role": "manager", "prompt": "Give me an overview of the stockroom.", "expectTool": "show_inventory_dashboard", "expectArgs": { "focus": "overview" } },
+    { "id": "i10", "role": "manager", "prompt": "Show me what needs reordering as a dashboard.", "expectTool": "show_inventory_dashboard", "expectArgs": { "focus": "low_stock" } },
+    { "id": "i11", "role": "manager", "prompt": "What have we got on order right now?", "expectTool": "show_inventory_dashboard", "expectArgs": { "focus": "purchasing" } },
+    { "id": "i12", "role": "staff", "prompt": "Order 50 of prd-rice-25 and 20 of prd-flour-20 from sup-agri.", "expectTool": "create_purchase_order", "expectArgs": { "supplierId": "sup-agri" } },
+    { "id": "i13", "role": "staff", "prompt": "Show me purchase order po-1a2b3c4d.", "expectTool": "get_purchase_order" },
+    { "id": "i14", "role": "manager", "prompt": "Approve purchase order po-1a2b3c4d.", "expectTool": "approve_purchase_order", "expectArgs": { "poId": "po-1a2b3c4d" } },
+    { "id": "i15", "role": "staff", "prompt": "The goods for po-1a2b3c4d have arrived.", "expectTool": "receive_purchase_order", "expectArgs": { "poId": "po-1a2b3c4d" } },
+    { "id": "i16", "role": "manager", "prompt": "Cancel purchase order po-1a2b3c4d, the supplier cannot deliver.", "expectTool": "cancel_purchase_order" },
+    { "id": "i17", "role": "staff", "prompt": "Start an order from Golden Foods: add 20 sacks of sugar to it for now.", "expectTool": "add_to_po_draft" },
+    { "id": "i18", "role": "staff", "prompt": "What is in my draft order?", "expectTool": "view_po_draft" },
+    { "id": "i19", "role": "manager", "prompt": "Do the weekly reorder review.", "expectTool": "show_inventory_dashboard" },
+    { "id": "i20", "role": "manager", "prompt": "Who has been changing stock this week?", "expectTool": "list_audit_log" }
+  ]
+}

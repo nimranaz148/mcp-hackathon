@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 /**
  * The widget library: small parts with the same props and the same theme tokens
  * (widget.css), so any widget can compose them and the model can reason about them by
- * name. React escapes every value rendered here; nothing uses innerHTML.
+ * name. React escapes every value rendered here; no value is ever set as raw HTML.
  */
 
 const money = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
