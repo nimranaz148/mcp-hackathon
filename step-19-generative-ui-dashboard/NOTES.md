@@ -14,6 +14,16 @@
 - `evals/dashboard-prompts.json`: 20 prompts (`npm run evals -- --file evals/dashboard-prompts.json`), scored on tool and arguments, widget derived from the tool.
 - `tests/dashboard.spec.ts`; widget tests updated. Typecheck passes (Worker and widgets); widgets build; the intent-to-parts logic was run in Node.
 
+## Screenshots
+
+Two different intents, two different dashboards, in both clients:
+
+- **Customers** (`focus: customers`): KPI cards for the top customer and active customers, a bar chart of revenue by customer and a table. `claude.png`, `claude-3.png` (the table part) and `chatgpt.png`.
+- **Monthly trend** (`focus: trend`): KPI cards for the latest month against the previous one and for the best month, and a bar chart of revenue by month. `claude-2.png` and `chatgpt-2.png`.
+## What was seen in the clients (honest notes)
+
+- "Show me a dashboard of our top customers" calls `show_sales_dashboard` with the customers focus in both clients and renders the `SalesDashboard` widget: KPI cards, a bar chart and a table (`claude.png`, `claude-3.png`, `chatgpt.png`).
+- "Are sales going up or down this year?" did **not** reach the dashboard in Claude: it called `answer_business_question` (step 5's fixed questions) and answered with a text table. This is the same overlap seen in the step 17 eval (e03, e04, and `d04` in `evals/dashboard-prompts.json`). A prompt that names the dashboard ("Show me a sales dashboard focused on the monthly trend") does reach it. The description change to try (say in `answer_business_question` that it is for the fixed demo questions and that dashboards and totals belong to the other tools) is not applied yet.
 ## Retrospective: where generative UI helped, and where a fixed UI would be better
 
 **Helped**
