@@ -27,14 +27,14 @@
 | Claude Desktop | not run | |
 | ChatGPT | **2/3** | e01 and e11 pass; e27 fail (called `list_orders` instead of `list_recent_events`); details in `evals/manual-pass.md` |
 
-The two real failures (e03, e04) are the model choosing `answer_business_question` over `get_sales_summary`; the cause and the description change to try are in `evals/manual-pass.md`. The manual pass also found a text-encoding bug in the member list (fixed in source, staging not redeployed yet).
+The two real failures (e03, e04) are the model choosing `answer_business_question` over `get_sales_summary`; the cause and the description change to try are in `evals/manual-pass.md`. The manual pass also found a text-encoding bug in the member list: fixed in source and verified on the redeployed staging Worker (version `160d5938`; the member list now reads cleanly).
 
 ## Screenshots
 
 - `claude.png`: `list_orders` called from Claude and returning the orders table.
 - `chatgpt.png`: the same in ChatGPT.
 - `ci-tests.png`: the GitHub Actions test report for this step.
-- `trace.png`: a tool call's log and trace in the Cloudflare dashboard.
+- `trace.png`: one tool call in the Cloudflare dashboard (Observability, an invocation): `POST /mcp`, CPU 18 ms, wall time 621 ms, and under it the calls it made to the `UserState` Durable Object. The D1 queries show in the same trace. **Not shown:** our own `tool_call` JSON log line; in this view the message column came back empty for those rows, so I could not show it, and I did not verify it in the dashboard.
 ## Still to do by hand
 
 1. Own D1 id, Neon **staging** branch, `ANTHROPIC_API_KEY` / `STAGING_MCP_URL` / `STAGING_MCP_TOKEN` in `.dev.vars`; deploy; `npm run evals`.

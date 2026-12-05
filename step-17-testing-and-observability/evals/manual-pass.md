@@ -24,7 +24,7 @@ Run by hand in claude.ai against the staging server, one prompt per new chat, th
 
 ## Also found while running these
 
-- `list_company_members` returned a long run of garbled characters between the email and the role. Cause: a separator character (`·`) in the source had been re-encoded many times by a faulty edit. Fixed in the source of every step from 7 on (`·`, `—` and `→`, 154 places); **the staging Worker still serves the old text until it is redeployed**.
+- `list_company_members` returned a long run of garbled characters between the email and the role. Cause: a separator character (`·`) in the source had been re-encoded many times by a faulty edit. Fixed in the source of every step from 7 on (`·`, `—` and `→`, 154 places); the staging Worker was redeployed (version `160d5938`) and "Who is on my team?" now returns a clean member list.
 - The company's large-sale threshold is `0` (never set), so the threshold event can never fire. Worth setting in the demo company.
 
 ## Not done
