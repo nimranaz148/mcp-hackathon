@@ -123,7 +123,7 @@ function createServer(ctx: RequestContext) {
           {
             type: "text",
             text: `${members.length} member(s):\n${members
-              .map((member) => `- ${member.name} <${member.email}> Ã‚Â· ${member.role}`)
+              .map((member) => `- ${member.name} <${member.email}> · ${member.role}`)
               .join("\n")}`,
           },
         ],

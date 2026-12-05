@@ -109,7 +109,7 @@ export function registerOrderTools(server: McpServer, tenant: Tenant): void {
         orders.length === 0
           ? "No orders matched these filters."
           : `${orders.length} order(s) on this page${nextCursor ? " (more available)" : ""}:\n` +
-            orders.map((o) => `- ${o.orderId} Â· ${o.orderedOn} Â· ${o.customerName} Â· ${o.lines} line(s) Â· ${o.total}`).join("\n");
+            orders.map((o) => `- ${o.orderId} · ${o.orderedOn} · ${o.customerName} · ${o.lines} line(s) · ${o.total}`).join("\n");
 
       return {
         content: [{ type: "text", text }],

@@ -251,7 +251,7 @@ export function registerQuestionTools(server: McpServer, tenant: Tenant): void {
         content: [
           {
             type: "text",
-            text: `${chosen.title} â€” ${chosen.description}\n\n${renderRows(rows)}`,
+            text: `${chosen.title} — ${chosen.description}\n\n${renderRows(rows)}`,
           },
         ],
         structuredContent: {

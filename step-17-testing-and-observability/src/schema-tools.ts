@@ -152,7 +152,7 @@ export function registerSchemaTools(server: McpServer, tenant: Tenant): void {
               if (labels.length === 0 && mine.some((row) => row.constraint_type === "UNIQUE")) {
                 labels.push("UNIQUE");
               }
-              const key = labels.length > 0 ? labels.join(" Â· ") : null;
+              const key = labels.length > 0 ? labels.join(" · ") : null;
 
               return {
                 name: column.column_name,
@@ -175,7 +175,7 @@ export function registerSchemaTools(server: McpServer, tenant: Tenant): void {
               .map(
                 (column) =>
                   `  - ${column.name} ${column.type}${column.nullable ? "" : " not null"}` +
-                  `${column.key ? ` Â· ${column.key}` : ""}${column.references ? ` â†’ ${column.references}` : ""}`,
+                  `${column.key ? ` · ${column.key}` : ""}${column.references ? ` → ${column.references}` : ""}`,
               )
               .join("\n"),
         ),

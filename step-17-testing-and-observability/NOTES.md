@@ -15,20 +15,26 @@
 - **`evals/`**: 30 prompts (20 manager, 10 staff) with expected first tool (and some arguments); `evals/score.mjs` scores them; `scripts/run-evals.mjs` sends them to the Claude API with the staging server attached through the MCP connector and writes `evals/results.md`. A unit test checks every expected tool really exists.
 - **Observability**: `src/trace.ts` (structured JSON logs, `span()`), spans around database, queue, Workflow and embedding calls, `tool_call` line with `errorType` from `src/secure.ts`, Workers Logs and Traces turned on in `wrangler.jsonc`.
 - **`OBSERVABILITY.md`**: where to look when something breaks.
-- **CI**: `.github/workflows/step-17-tests.yml` at the repo root (GitHub only reads workflows from there): type-check, `npm run eval:retrieval`, `npm test`. No secrets needed.
+- **CI**: `.github/workflows/tests.yml` at the repo root (GitHub only reads workflows from there) runs this step in a matrix with every other step: type-check, widgets type-check, `npm run eval:retrieval`, `npm test`. No secrets needed, and the cross-tenant suite runs on every push.
 - Typecheck passes. The eval prompt file was checked against the registered tools (31 tools, all 30 expected tools exist).
 
-## Manual pass (fill in after deploying)
+## Manual pass and eval results (what was actually run)
 
-Run each prompt in `evals/prompts.json` by hand and record pass or fail:
-
-| Client | Passed | Notes (description changes to try for failures) |
+| Client | Passed | Notes |
 | --- | --- | --- |
-| Claude API (`npm run evals`) | _/30 | |
-| claude.ai | _/30 | |
-| Claude Desktop | _/30 | |
-| ChatGPT | _/30 | |
+| Claude API (`npm run evals`, 30 prompts) | **not run** | no Anthropic API key; the script and scoring are tested, the run is not |
+| claude.ai | **7/10** | read-only prompts only; details in `evals/manual-pass.md` |
+| Claude Desktop | not run | |
+| ChatGPT | **2/3** | e01 and e11 pass; e27 fail (called `list_orders` instead of `list_recent_events`); details in `evals/manual-pass.md` |
 
+The two real failures (e03, e04) are the model choosing `answer_business_question` over `get_sales_summary`; the cause and the description change to try are in `evals/manual-pass.md`. The manual pass also found a text-encoding bug in the member list (fixed in source, staging not redeployed yet).
+
+## Screenshots
+
+- `claude.png`: `list_orders` called from Claude and returning the orders table.
+- `chatgpt.png`: the same in ChatGPT.
+- `ci-tests.png`: the GitHub Actions test report for this step.
+- `trace.png`: a tool call's log and trace in the Cloudflare dashboard.
 ## Still to do by hand
 
 1. Own D1 id, Neon **staging** branch, `ANTHROPIC_API_KEY` / `STAGING_MCP_URL` / `STAGING_MCP_TOKEN` in `.dev.vars`; deploy; `npm run evals`.

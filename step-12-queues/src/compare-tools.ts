@@ -176,10 +176,10 @@ export function registerCompareTools(server: McpServer, tenant: Tenant): void {
       ];
 
       const text = [
-        `Normalized design (sales schema) â€” ${question}:`,
+        `Normalized design (sales schema) — ${question}:`,
         renderRows(normalized),
         "",
-        `Flat design (staging.flat_sales) â€” the same question:`,
+        `Flat design (staging.flat_sales) — the same question:`,
         renderRows(flat),
         "",
         `Facts repeated: the flat table has ${facts[0]?.flat_rows ?? 0} rows for this company, and the normalized design needs ${facts[0]?.normalized_rows ?? 0} order lines plus one row per customer, product and category.`,
