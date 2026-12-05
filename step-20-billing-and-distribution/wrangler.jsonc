@@ -45,7 +45,7 @@
 			// another environment) so a test or a bad migration can never touch production.
 			"name": "learn-mcp-step-20-staging",
 			// EMBEDDER=test: search by meaning uses the deterministic test embedder until a Cloudflare API token is set up to load real bge-m3 embeddings (npm run embed -- --real). Remove it then.
-			"vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-20-staging.stockroom-nimra.workers.dev", "STRIPE_PRICE_PRO": "price_TODO", "STRIPE_PRICE_BUSINESS": "price_TODO", "EMBEDDER": "test", "DEFAULT_PLAN": "business" },
+			"vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-20-staging.stockroom-nimra.workers.dev", "STRIPE_PRICE_PRO": "price_1UjJck2NkVBLW9XPnCkKm1Xv", "STRIPE_PRICE_BUSINESS": "price_1UjJcm2NkVBLW9XPj1GRf4qR", "EMBEDDER": "test", "DEFAULT_PLAN": "free" },
 			"kv_namespaces": [{ "binding": "SETTINGS_KV" }],
 			"d1_databases": [
 				{

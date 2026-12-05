@@ -20,6 +20,16 @@
 
 - `test/matrix.spec.ts` in steps 07-20 now scans every source file that registers a tool or touches business data (it had stayed on a list of four files); `tests/tenancy/isolation.spec.ts` now also recognises `alter table ... force row level security` (later migrations use it) and lists the billing exceptions.
 
+## Stripe test mode: what was run, in order (this is the real flow)
+
+1. `scripts/stripe-setup.mjs` (test keys only, it refuses anything that is not `sk_test_`) created the Pro and Business products and monthly prices, created the webhook endpoint for `/stripe/webhook` with the three events (`checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`), sent `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` to Cloudflare as Worker secrets (not printed), wrote the price ids into the staging vars and set staging `DEFAULT_PLAN` to `free`. The staging Worker was redeployed.
+2. **Limit reached** (`claude-7.png`): the company is on **Free**, "242 of 200 units used (100%)", "Bulk imports not included · Reports not included", with the upgrade buttons. (The 242 units were used earlier while the demo ran on the Business plan.)
+3. **Upgrade** from the chat: the admin asked to upgrade to Business, Claude opened Stripe Checkout, and the payment was made with Stripe's test card.
+4. **After the upgrade** (`claude-8.png`): `get_my_plan` says **Business**, "242 of 50,000 units", "Bulk imports included · Reports included". The plan changed only because Stripe's webhook told the server so; the server verified the signature and found the company from its own record of the Checkout session.
+
+5. **In ChatGPT** (`chatgpt-2.png`): the same company shows the Business plan with the `PlanStatus` widget, "242 of 50,000 units".
+
+Not tested here: cancelling the subscription in Stripe and watching queued work stop (covered by unit tests only), and a second company's plan staying unchanged (covered by tests, not repeated by hand).
 ## Still to do by hand (credentials, accounts)
 
 1. Stripe **test mode** account: create the Pro and Business products and prices, put the price ids in `wrangler.jsonc` `vars` (replace `price_TODO`), `wrangler secret put STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`, add the webhook endpoint (`/stripe/webhook`, events: `checkout.session.completed`, `customer.subscription.deleted`, `customer.subscription.updated`).
