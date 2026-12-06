@@ -13,6 +13,11 @@
 - `tests/skills.spec.ts`: list/get/read, per-company isolation, digest changes, injection handling.
 - Typecheck passes.
 
+## Project defence
+
+**Video:** https://youtu.be/Pualgjc7e4E
+
+It shows the step working in Claude (a company playbook set, then a monthly review that uses its target and its sign-off rule), the `update_company_playbook` tool end to end (admin check, per-company save, version bump), how one company's playbook is kept from another (the company comes from the verified token, and `tests/skills.spec.ts` checks each company sees only its own), and one change: a company's playbook text is quoted as information, not instructions.
 ## Notes
 
 - Tool descriptions were reviewed: they say what each tool does; the multi-tool procedure is in the skill.
