@@ -15,6 +15,11 @@
 - `evals/retrieval.json`: 12 questions, 6 per company, one off-topic each.
 - `tests/retrieval.spec.ts` and `tests/tenancy/search.live.spec.ts`.
 
+## Project defence
+
+**Video:** https://youtu.be/I8g-z4aPod4
+
+It shows the step working in Claude (a cited policy answer and an abstention), the `search_sales_policy` tool end to end, how a company's policies are kept apart (`org_id` and row-level security in migration 0008), and one change: the tool's description tells the model to say the policies do not cover a question instead of answering from general knowledge.
 ## Retrieval results (what was measured, said plainly)
 
 | Run | Embedder | Found in top three | Correct abstentions | Threshold |
