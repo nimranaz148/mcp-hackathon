@@ -1,8 +1,8 @@
 # Step 18 — Production deploy and cross-client testing
 
-**Live server:** https://learn-mcp-step-20-staging.stockroom-nimra.workers.dev/mcp
+**Live server (production):** https://learn-mcp-step-18.stockroom-nimra.workers.dev/mcp
 
-> Staging only. The `staging` environment pattern of this step was used for the combined build of steps 06 to 20 (the step 20 code, which contains everything in this step), deployed once to this staging Worker. The `production` environment, the custom domain, the GitHub approval gate and the practice rollback are **configured and documented but not done yet**. Screenshots for this step are not taken: the step adds no new tool, only environments, a pipeline and documents.
+> **Staging** (https://learn-mcp-step-20-staging.stockroom-nimra.workers.dev/mcp, the step 20 build): The `staging` environment pattern of this step was used for the combined build of steps 06 to 20 (the step 20 code, which contains everything in this step), deployed once to this staging Worker. The `production` environment, the custom domain, the GitHub approval gate and the practice rollback are **configured and documented but not done yet**. Screenshots for this step are not taken: the step adds no new tool, only environments, a pipeline and documents.
 
 ## What is built (code only)
 
@@ -18,6 +18,29 @@
 ## Housekeeping done this step
 
 The `package.json` of steps 09-17 had `test` (build widgets first), `typecheck` (also type-check widgets) and, in step 17, `evals` scripts that did not get written earlier; they are now all fixed.
+
+## Project defence
+
+**Not recorded.** This is a milestone step, but I did not record the defence video (no link to add here). It is not claimed anywhere in this repository.
+
+## Screenshots (all against the production server)
+
+- `claude.png`: `list_orders` returns the orders table. `claude-2.png`: `get_sales_summary` draws the revenue chart (by month, product, customer). `claude-3.png`: `show_order_form` opens the order form, and an order created from it (`ord-657b59d6`) shows that writing works on production too.
+- `chatgpt.png`: the orders table in ChatGPT. `chatgpt-2.png`: the monthly revenue chart in ChatGPT.
+- **Production data is separate from staging.** The same questions give different numbers here (for example December 132,580 and a 2026 total of 1,669,660 on production, against 242,860 and 1,769,660 on staging), because production has its own Neon branch and its own sign-in database.
+## Production (what was set up and what was checked)
+
+Production is a Worker of its own, `learn-mcp-step-18`, on my Cloudflare account, created with `scripts/setup-production.mjs` (run by me; nothing secret is printed or committed):
+
+- **Its own sign-in database:** D1 `learn-mcp-step-18-auth` (not the staging one), with its own KV namespace for settings.
+- **Its own queues:** `order-imports`, `order-imports-dlq`, `sales-events`, `sales-events-dlq`.
+- **Its own Neon branch:** `step-18-production`, made by `scripts/neon-production-branch.mjs` through Neon's API. A first try reused an existing branch called `production`; its migrations had "already run", which showed it was shared with an earlier step and staging, so I made a branch of its own instead. A new branch starts as a copy of its parent, so it began with the same tables, roles and sample rows; what is written after that is separate.
+- **Its own secrets:** `BETTER_AUTH_SECRET` and `REQUEST_STATE_SECRET` are random and made for production; the Neon connector string is the production branch's `stockroom_app` role.
+- `scripts/seed-production.mjs` copied the demo data into the one company on production (the production user table is empty at the start, so I signed up a new user there).
+
+**Smoke test on production:** 5 of 5 ok (front page, 401 without a token, OAuth discovery challenge, protected-resource metadata, unknown path 404).
+
+**Not done, said plainly:** the project defence video; a custom domain; a practised rollback on production (the steps are in `RELEASE.md`, I did not run `wrangler rollback`, because the previous version still points at the old shared Neon branch); the full 24-prompt test plan (a few prompts per client were run, see Screenshots); and the cross-tenant suite against the production branch (it runs in CI on every push, and its live part needs a second database).
 
 ## Still to do by hand (credentials, accounts, deploy)
 

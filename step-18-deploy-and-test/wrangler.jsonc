@@ -82,7 +82,7 @@
 					"binding": "AUTH_DB",
 					"database_name": "learn-mcp-step-18-auth",
 					// TODO (credentials step): wrangler d1 create learn-mcp-step-18-auth, paste the id.
-					"database_id": "<d1-id-for-production>",
+					"database_id": "26a1547d-67e9-4ebf-b3c9-74a227b43fd5",
 					"migrations_dir": "migrations"
 				}
 			],
