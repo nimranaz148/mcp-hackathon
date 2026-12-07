@@ -40,7 +40,8 @@ Production is a Worker of its own, `learn-mcp-step-18`, on my Cloudflare account
 
 **Smoke test on production:** 5 of 5 ok (front page, 401 without a token, OAuth discovery challenge, protected-resource metadata, unknown path 404).
 
-**Not done, said plainly:** the project defence video; a custom domain; a practised rollback on production (the steps are in `RELEASE.md`, I did not run `wrangler rollback`, because the previous version still points at the old shared Neon branch); the full 24-prompt test plan (a few prompts per client were run, see Screenshots); and the cross-tenant suite against the production branch (it runs in CI on every push, and its live part needs a second database).
+**Rollback, practised on production (2026-12-07):** I deployed a new version (`673cb57d`), then ran `wrangler rollback --env production --message "practice rollback"`, which put the previous good version (`c99c1f2f`) back on 100% of traffic. The smoke test after it passed 5 of 5, and `wrangler deployments list` shows the rollback as its own entry with the message "practice rollback". Then I deployed again (`a9900705`) so production runs the latest code. A rollback restores the code and its settings; it does not undo anything already written to the database (Wrangler says the same: bound resources such as D1 and Durable Objects are not rolled back).
+**Not done, said plainly:** the project defence video; a custom domain; the full 24-prompt test plan (a few prompts per client were run, see Screenshots); and the cross-tenant suite against the production branch (it runs in CI on every push, and its live part needs a second database).
 
 ## Still to do by hand (credentials, accounts, deploy)
 
