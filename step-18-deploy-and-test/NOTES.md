@@ -2,7 +2,7 @@
 
 **Live server (production):** https://learn-mcp-step-18.stockroom-nimra.workers.dev/mcp
 
-> **Staging** (https://learn-mcp-step-20-staging.stockroom-nimra.workers.dev/mcp, the step 20 build): The `staging` environment pattern of this step was used for the combined build of steps 06 to 20 (the step 20 code, which contains everything in this step), deployed once to this staging Worker. The `production` environment, the custom domain, the GitHub approval gate and the practice rollback are **configured and documented but not done yet**. Screenshots for this step are not taken: the step adds no new tool, only environments, a pipeline and documents.
+> **Staging** (https://learn-mcp-step-20-staging.stockroom-nimra.workers.dev/mcp, the step 20 build): the `staging` environment was used for the combined build of steps 06 to 20 and deployed to this staging Worker. **Production is done:** it is its own Worker (`learn-mcp-step-18`, link above) with its own D1, queues and Neon branch, and the rollback was practised on it (see "Production" below). What is **not** done: a custom domain, and the GitHub approval gate has not been exercised in a real release.
 
 ## What is built (code only)
 
@@ -43,11 +43,15 @@ Production is a Worker of its own, `learn-mcp-step-18`, on my Cloudflare account
 **Rollback, practised on production (2026-12-07):** I deployed a new version (`673cb57d`), then ran `wrangler rollback --env production --message "practice rollback"`, which put the previous good version (`c99c1f2f`) back on 100% of traffic. The smoke test after it passed 5 of 5, and `wrangler deployments list` shows the rollback as its own entry with the message "practice rollback". Then I deployed again (`a9900705`) so production runs the latest code. A rollback restores the code and its settings; it does not undo anything already written to the database (Wrangler says the same: bound resources such as D1 and Durable Objects are not rolled back).
 **Not done, said plainly:** the project defence video; a custom domain; the full 24-prompt test plan (a few prompts per client were run, see Screenshots); and the cross-tenant suite against the production branch (it runs in CI on every push, and its live part needs a second database).
 
-## Still to do by hand (credentials, accounts, deploy)
+## Still to do by hand
 
-1. Create the resources named in `wrangler.jsonc` for staging and production: D1 databases (paste ids), the queues and dead-letter queues, Neon `staging` and `production` branches, Hyperdrive configs.
-2. `wrangler secret put BETTER_AUTH_SECRET|NEON_DATABASE_URL|REQUEST_STATE_SECRET --env staging` and `--env production`.
-3. GitHub: secrets and variables listed at the top of the workflow; create the `staging` and `production` environments and add yourself as required reviewer on production.
-4. Custom domain: add the domain to Cloudflare, set `BETTER_AUTH_URL` and the `routes` entry for production.
-5. Run `TEST-PLAN.md` in the three clients; do the practice rollback in `RELEASE.md` and record the time.
-6. Project defence (milestone: steps 4, 8, 10, 15, 18, 21).
+1. Hyperdrive: production still reaches Neon with the connector string held as a Worker secret; the Hyperdrive binding is only a comment. **Not wired, on purpose:** I created two Hyperdrive configs (caching off, `stockroom_app` role) but did not bind them, because `src/db.ts` uses the `@neondatabase/serverless` HTTP driver, and Hyperdrive only works with a TCP driver such as `pg`. Binding it without changing the driver would break every database call. The next step is a `pg` path in `db.ts` (BEGIN, `set_config`, queries, COMMIT) used when `env.HYPERDRIVE` is present, tested on staging before production.
+2. GitHub: create the `staging` and `production` environments with a required reviewer on production, and run one real release through the gate.
+3. Custom domain: add the domain to Cloudflare, set `BETTER_AUTH_URL` and the `routes` entry for production.
+4. Run the rest of `TEST-PLAN.md` in the three clients.
+5. Project defence (milestone step): **not recorded yet**, link to be added above.
+## Reflection
+
+- **What I learned:** I learned that production needs its own databases, queues and secrets, separate from staging. A rollback restores the earlier code, but it does not undo data already written to the database.
+- **What was hard, and how I got past it:** My first try reused a Neon branch called `production` that was already shared with an earlier step and staging. I noticed because its migrations had already run, so I created a separate branch, `step-18-production`.
+- **What I will learn next on my own:** I will set up the GitHub approval gate and run one real release from staging to production.

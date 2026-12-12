@@ -243,3 +243,13 @@ git commit -m "step-04: OAuth with Better Auth, D1 auth database and per-user no
 git tag step-04-done
 git push origin main --tags
 ```
+
+## Project defence
+
+**Not recorded.** This is a milestone step, but I did not record the defence video (no link to add here). It is not claimed anywhere in this repository.
+
+## Reflection
+
+- **What I learned:** I learned that the company comes from the token, but the role is read from the database on every request. So if a user is demoted or removed, it takes effect on the very next call.
+- **What was hard, and how I got past it:** ChatGPT showed "The MCP server denied access" because the `email` scope was advertised but missing from `clientRegistrationDefaultScopes`. Adding `email` to that list fixed the connection.
+- **What I will learn next on my own:** I will learn how single sign-on (SSO) works by connecting a test identity provider with the `@better-auth/sso` plugin.

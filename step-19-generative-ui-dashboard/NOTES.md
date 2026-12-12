@@ -44,3 +44,8 @@ Two different intents, two different dashboards, in both clients:
 1. Own resources, secrets, deploy (see step 18's RELEASE.md; copy `.github/workflows/step-18-release.yml` for this step if you want CI, changing the folder name).
 2. Run both eval sets (`npm run evals`, then with `--file evals/dashboard-prompts.json`) and the dashboard prompts by hand in Claude and ChatGPT; record results here.
 3. Look at the dashboard in light and dark themes and at phone width; screenshots `claude.png`, `chatgpt.png`.
+## Reflection
+
+- **What I learned:** I learned that the model can choose which dashboard fits the question, while the server composes it from approved parts. For repeated daily work, a fixed screen can still be better.
+- **What was hard, and how I got past it:** "Are sales going up or down this year?" went to `answer_business_question` instead of the dashboard. Naming the dashboard and the monthly trend in the prompt worked as a workaround, but the tool description still needs fixing.
+- **What I will learn next on my own:** I will improve the overlapping tool descriptions and run the dashboard eval prompts to check the right tool is chosen.

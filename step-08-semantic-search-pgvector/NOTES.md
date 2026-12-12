@@ -44,3 +44,9 @@ The test embedder is a stand-in so CI needs no network; it says the splitter, ra
 3. Run `npm run eval:retrieval -- --real`, tune the threshold, record the numbers above.
 4. Run `EXPLAIN` on a search and note whether the HNSW index is used at this size (expect a Seq Scan).
 5. Deploy, test in Claude and ChatGPT, record the project defence, add screenshots.
+
+## Reflection
+
+- **What I learned:** I learned that a policy search tool should either cite the document and line, or abstain when the policies do not cover the question. A fixed question set also helps check that ranking and abstaining still work.
+- **What was hard, and how I got past it:** I could not run the real `bge-m3` evaluation because it needs a Cloudflare API token with Workers AI access, which was not set up. I used the deterministic test embedder to check the logic, so the real model's quality is still untested.
+- **What I will learn next on my own:** I will run the evaluation with `bge-m3` and tune the threshold on real results.

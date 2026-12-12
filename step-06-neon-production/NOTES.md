@@ -1,10 +1,10 @@
-# Step 06 — Production Data Tools on Neon: Hyperdrive, Writes and Row-Level Security
+# Step 06 — Production Data Tools on Neon: Writes and Row-Level Security
 
 **Live server:** `https://learn-mcp-step-06.stockroom-nimra.workers.dev/mcp`
 
-Production-ready data access on top of the step 05 schema: pooled connections
-through a least-privilege role, paginated list and summary tools, a transactional
-write tool, and row-level security on every business table.
+Production-ready data access on top of the step 05 schema: a least-privilege
+role, paginated list and summary tools, a transactional write tool, and
+row-level security on every business table. Hyperdrive pooling is not set up yet.
 
 ## What this step adds
 
@@ -41,3 +41,9 @@ company boundary even if a query forgets its `WHERE org_id = $1`.
 1. (Optional) Create a Hyperdrive binding (caching off) and uncomment it in
    `wrangler.jsonc`; the code already falls back to `NEON_DATABASE_URL`.
 2. Commit, tag `step-06-done`, push, and submit the form.
+
+## Reflection
+
+- **What I learned:** I learned that row-level security makes the database itself enforce the company boundary, even if a query forgets `WHERE org_id = $1`. The app also needs a least-privilege role without `BYPASSRLS`, otherwise the policies can be skipped.
+- **What was hard, and how I got past it:** `npm test` could not run on Windows because of the `workerd` crash. I checked RLS directly with the `stockroom_app` role: with no tenant set it returned zero rows, and with a tenant set it returned only that company's rows.
+- **What I will learn next on my own:** I will learn to set up Hyperdrive with caching off, to understand connection pooling for Postgres on Workers.

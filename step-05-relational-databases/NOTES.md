@@ -301,3 +301,9 @@ git commit -m "step-05: Neon Postgres, a 3NF sales schema and read-only data too
 git tag step-05-done
 git push origin main --tags
 ```
+
+## Reflection
+
+- **What I learned:** I learned that normalization gives each fact one place, so a customer cannot end up with two different cities. I also learned why `unit_price` is deliberately kept on the order line: the price paid must not change when the list price changes.
+- **What was hard, and how I got past it:** The flat data had conflicting values, such as two cities for one customer and two categories for one product. Going step by step through 1NF, 2NF and 3NF helped, with one rule to settle conflicts: the earliest order wins.
+- **What I will learn next on my own:** I will learn about indexes and query plans in Postgres, to understand how to make queries faster.

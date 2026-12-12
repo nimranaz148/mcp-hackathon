@@ -23,6 +23,7 @@
 - `claude-3.png`: a **second user, in a different company**, asks for recent orders and gets "No orders matched": the first user's orders are invisible to them. Together with `claude.png` this shows two users in two companies, each seeing only their own data. (`nimranaz148+inv@gmail.com` has 152 orders, `nimranaz14@gmail.com` has 0 in the staging database.)
 - `chatgpt.png`: the same server in ChatGPT.
 - The cross-company *refusal* (guessing another company's id) is covered by the tests in `tests/tenancy/` and `test/matrix.spec.ts` (see `TENANCY.md`); it was not repeated by hand in a client.
+
 ## Still to do by hand (credentials, deploy, accounts)
 
 1. Create this step's D1 database and paste its id in `wrangler.jsonc` (it still has step 6's id).
@@ -30,3 +31,9 @@
 3. Create the dedicated Neon database + Hyperdrive configs, register it with `npm run db:tenant`.
 4. Set secrets, deploy, test in Claude and ChatGPT with two users in different companies.
 5. Run `npm test` on Linux/macOS (workerd crashes on this Windows machine).
+
+## Reflection
+
+- **What I learned:** I learned that most tenants can share tables protected by RLS, while an enterprise customer can get a dedicated database for stronger isolation. The company must always come from the verified token, never from tool input.
+- **What was hard, and how I got past it:** The staging tables had been left without RLS in step 6. Migration `0007` closed that gap.
+- **What I will learn next on my own:** I will learn to set up a dedicated Neon database with Hyperdrive and register it in the tenant router.

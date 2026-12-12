@@ -13,7 +13,7 @@
 | Reorder suggestion, then "Approve purchase order po-4572a0a4" | A draft purchase order (Golden Foods, 289,000) was created, approval asked for the typed order id, a wrong try changed nothing, the right one approved it | `claude-3.png` |
 | "What is running low?" in ChatGPT | Same stock table | `chatgpt.png` |
 
-Not tried live: the staff (403) path, the Durable Object draft tools, and the skills with a company playbook. Their rules are covered by the tests in `tests/`, which have not been run yet (workerd does not run on the Windows machine used here).
+Not tried live: the staff (403) path, the Durable Object draft tools, and the skills with a company playbook. Their rules are covered by the tests in `tests/`, which **pass** (also green in CI, as `CLIENT.md` says). Not yet run: `npm run evals` (the 20 prompts, needs an Anthropic API key) and the 25-prompt manual plan.
 
 ## The brief, in one paragraph
 
@@ -79,6 +79,18 @@ Stockroom's customers are small distributors and retailers. Their staff should r
 - `evals/prompts.json` (20), `tests/`, `SECURITY.md`, `CLIENT.md`, `RELEASE.md`, `TEST-PLAN.md`, CI workflow.
 - Typecheck passes for the Worker and the widgets; widgets build; the planning logic and the static test assumptions were run in Node.
 
+## Sell the work, not the software
+
+*Required reading: [Sell the work, not the software](https://agentfactory.panaversity.org/from-skills-to-income/sell-the-work-not-the-software/) and the three pages after it.*
+
+**What I would sell first:** the weekly reorder. Every Monday morning the shop owner gets ready purchase orders, one for each supplier, so the order goes out before the stock runs out. The owner's biggest headache is not remembering what is about to finish, and the result is easy to see: a purchase order in hand on Monday morning.
+
+**To whom:** a small neighbourhood kiryana store with 2 to 4 staff, selling daily goods like flour, milk, oil, ghee, biscuits and soap. Its accounts usually live in a notebook or on WhatsApp, and the stock is in the owner's head. Today an item sometimes runs out and the customer walks away, and sometimes too much is bought and it expires on the shelf. Placing orders with suppliers also takes time every day. My service fixes both: the right order at the right time, and an early warning for stock that is about to expire.
+
+**Price:** a one-time setup of 150 USD and 29 USD a month, which I lowered from my first idea (400 USD and 59 USD) because a small store would hesitate to pay a large amount at once. On top of that, 3 USD for each purchase order the owner approves, because it is charged only when the shop gets real work. If the service does not work, for example a purchase order is wrong, I will first fix it for free with my own effort. If the problem still is not solved, I will refund that month's fee, because for the first clients their trust matters more than the money.
+
+These prices are my own proposal and have not been tested with a real client yet.
+
 ## Still to do by hand (credentials, accounts, deploy, validation)
 
 1. New D1 database (sign-in) and a new Neon project or branch for the data; create the connector role once: `create role inventory_app login password '...' nobypassrls;` then run `npm run db:migrate` with the **owner** URL (it grants the role what it needs).
@@ -86,3 +98,8 @@ Stockroom's customers are small distributors and retailers. Their staff should r
 3. Create two test companies, `npm run db:seed -- <orgId> a|b`, run `tests/tenancy/live.spec.ts`.
 4. `npm run evals` against staging; `TEST-PLAN.md` in claude.ai, Claude Desktop and ChatGPT; screenshots; project defence (milestone).
 5. **Validate with a real client**: a 15-minute walkthrough with someone who runs a stockroom; write down what they asked for that is not here (that list is your next release).
+## Reflection
+
+- **What I learned:** I learned to choose the simplest technology that meets each need, and to explain why other features were left out. For this inventory app, per-user drafts and company-specific skills were the two extras worth adding.
+- **What was hard, and how I got past it:** Fitting the deployment and testing into the available time was hard. I deployed staging and tested the main stock and purchase-order flows; production and some live checks are still pending.
+- **What I will learn next on my own:** I will walk through the app with someone who runs a stockroom and note what they need that is missing.

@@ -24,3 +24,9 @@
 ## Screenshots
 
 `claude.png` (orders table), `claude-2.png` (dashboard) and `chatgpt.png` (orders table in ChatGPT), taken against the combined staging server.
+
+## Reflection
+
+- **What I learned:** I learned that a tool result can appear in chat as an interactive widget, and the widget can call tools back, for example with "Load more". Using only the standard MCP Apps APIs keeps widgets portable across clients.
+- **What was hard, and how I got past it:** Each widget had to be a single self-contained HTML file. I used Vite with the singlefile plugin; each came to about 450 KB, within the 800 KB budget.
+- **What I will learn next on my own:** I will learn to reduce the widget bundle size so they load faster.

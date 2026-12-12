@@ -155,3 +155,9 @@ git fetch origin
 git merge origin/main --no-edit
 git push origin main --tags
 ```
+
+## Reflection
+
+- **What I learned:** I learned that the model chooses a tool from its name and description, so they need to say clearly when to use it and when not to. Tight schemas and annotations like `destructiveHint` also make tools safer.
+- **What was hard, and how I got past it:** `npm test` and the full `wrangler types` command crashed again on Windows because of the `workerd` bug. I ran `tsc` on its own, updated the `NOTES` binding type by hand, and tested the deployed server with Node `fetch`.
+- **What I will learn next on my own:** I will learn to set up GitHub Actions (CI), so my Vitest tests can run on Linux.

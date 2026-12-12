@@ -21,6 +21,7 @@ Cloudflare evicts it from memory; its storage stays and the alarm (if set) wakes
 
 ## Screenshots
 
+- `chatgpt.png`: the same server in ChatGPT: `add_to_draft` saves 5 packs of Sugar 5kg for Karachi Foods (total PKR 4,900) and `view_draft` reads the draft back.
 - `claude.png`: a draft order built and submitted; the draft lives in the user's Durable Object.
 - `claude-2.png`: the rate limit. After about a dozen switches (each one a clear plus a re-add, so roughly 20 changes in a minute) the server answers "Rate limit reached: at most 20 changes per minute. Nothing was changed." with a retry time. After waiting, the same draft was restored.
 
@@ -29,3 +30,9 @@ Cloudflare evicts it from memory; its storage stays and the alarm (if set) wakes
 1. Own D1 id, Neon branch `step-11`, secrets, deploy (the first deploy applies the DO migration).
 2. In the dashboard: Workers & Pages -> Durable Objects -> `UserState` (storage and instances).
 3. Test: build a draft over several messages, submit, trigger the rate limit; screenshots.
+
+## Reflection
+
+- **What I learned:** I learned that the Worker itself should stay stateless, and state like a draft order or a rate-limit counter belongs in a Durable Object. Its name is built from the verified company and user, never from tool input.
+- **What was hard, and how I got past it:** Testing the rate limit by hand took about a dozen draft switches within a minute. The server then blocked further changes with a retry time, and after waiting, the same draft was restored.
+- **What I will learn next on my own:** I will look at the `UserState` objects and their storage in the Cloudflare dashboard, to understand how they behave.

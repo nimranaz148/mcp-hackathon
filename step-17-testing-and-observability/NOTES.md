@@ -23,11 +23,11 @@
 | Client | Passed | Notes |
 | --- | --- | --- |
 | Claude API (`npm run evals`, 30 prompts) | **not run** | no Anthropic API key; the script and scoring are tested, the run is not |
-| claude.ai | **7/10** | read-only prompts only; details in `evals/manual-pass.md` |
+| claude.ai | **23/30** | all 30 prompts run by hand: 7/10 in the first round (read-only), then 16/20 in a second round that included writes (some approvals denied); details in `evals/manual-pass.md` |
 | Claude Desktop | not run | |
 | ChatGPT | **2/3** | e01 and e11 pass; e27 fail (called `list_orders` instead of `list_recent_events`); details in `evals/manual-pass.md` |
 
-The two real failures (e03, e04) are the model choosing `answer_business_question` over `get_sales_summary`; the cause and the description change to try are in `evals/manual-pass.md`. The manual pass also found a text-encoding bug in the member list: fixed in source and verified on the redeployed staging Worker (version `160d5938`; the member list now reads cleanly).
+The seven claude.ai failures are e03 and e04 (the model chose `answer_business_question` over `get_sales_summary`), e19 (an extra `list_my_companies` call first), e08 and e10 (it looked up a product or the draft first), e26 (it checked the report status before approving) and e29 (`cancel_report` no longer exists; the tool is `cancel_task`). The causes and the changes to try are in `evals/manual-pass.md`. The second round also found that claude.ai did not ask before `approve_report`, so a report was published without a confirmation from the server; that is a hardening gap to fix, not only an eval result. The manual pass also found a text-encoding bug in the member list: fixed in source and verified on the redeployed staging Worker (version `160d5938`; the member list now reads cleanly).
 
 ## Screenshots
 
@@ -40,3 +40,8 @@ The two real failures (e03, e04) are the model choosing `answer_business_questio
 1. Own D1 id, Neon **staging** branch, `ANTHROPIC_API_KEY` / `STAGING_MCP_URL` / `STAGING_MCP_TOKEN` in `.dev.vars`; deploy; `npm run evals`.
 2. Run `npm test` on Linux/macOS or let CI do it (workerd crashes on this Windows machine). If a test complains about missing D1 tables, apply `migrations/0001_auth.sql` to the test database in a vitest setup file.
 3. In the dashboard: show a log line, a trace and the metrics for a few tool calls; paste a screenshot in this folder.
+## Reflection
+
+- **What I learned:** I learned that each kind of test catches a different problem. Evals can show when the model picks the wrong tool from its description, which a normal code test cannot.
+- **What was hard, and how I got past it:** I could not run the Claude API evals without an API key, so I did a manual pass instead: 23/30 in claude.ai (all 30 prompts by hand) and 2/3 in ChatGPT. The failures are recorded, and the wrong tool choices still need fixing.
+- **What I will learn next on my own:** I will improve the tool descriptions for e03 and e04, then test again to see if the model chooses `get_sales_summary`.

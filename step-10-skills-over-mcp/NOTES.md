@@ -35,3 +35,9 @@ It shows the step working in Claude (a company playbook set, then a monthly revi
 2. Check `skills/list` / `skills/get` with the MCP Inspector, then in Claude (approval prompt) and ChatGPT (partial support).
 3. Two companies: confirm each sees only its own playbook; a member calling `update_company_playbook` is refused.
 4. Project defence (milestone: steps 4, 8, 10, 15, 18, 21), screenshots.
+
+## Reflection
+
+- **What I learned:** I learned that a tool description explains one tool, while a skill explains which tools to use, in what order, and how to write the result. Company playbooks must be treated as information, not instructions, to reduce prompt injection risk.
+- **What was hard, and how I got past it:** Skills over MCP is only partially supported in ChatGPT. There, the monthly review was built from the tools and data, while Claude used the skill and the company playbook.
+- **What I will learn next on my own:** I will use MCP Inspector to check `skills/list` and `skills/get` and see exactly what the server returns.

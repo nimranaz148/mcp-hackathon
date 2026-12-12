@@ -39,8 +39,19 @@ The Events extension (`io.modelcontextprotocol/events`) is Beta. Neither client 
 
 - `claude.png`: "What happened lately? Any new orders?" in Claude: `list_recent_events` returns the new order (ord-9cf31e37, Karachi Foods, 29,500) that was created earlier through the order form, and says no sales-threshold events exist yet.
 - `chatgpt.png`: the same question in ChatGPT.
+
+## Project defence
+
+**Not recorded.** This is a milestone step, but I did not record the defence video (no link to add here). It is not claimed anywhere in this repository.
+
 ## Still to do by hand
 
 1. `wrangler queues create sales-events` and `sales-events-dlq`; own D1 id; Neon branch `step-15`; migration 0014; deploy.
 2. Trigger each event (create an order; set a low threshold with `update_company_settings`); poll with the MCP Inspector; subscribe a test receiver (e.g. a webhook.site-style endpoint that echoes the challenge).
-3. Two companies: confirm neither sees the other's events. Project defence (milestone), screenshots.
+3. Two companies: confirm neither sees the other's events. Project defence (milestone).
+
+## Reflection
+
+- **What I learned:** I learned that an event is only news, not an instruction, so any follow-up tool still checks the user's rights. The outbox pattern saves the order and its event in the same transaction, so one is not saved without the other.
+- **What was hard, and how I got past it:** Neither Claude nor ChatGPT polled or received events by itself in my tests. I used the `list_recent_events` fallback tool, which showed the new order from the same event feed.
+- **What I will learn next on my own:** I will compare `src/event-defs.ts` and `src/events.ts` with the full `ext-events` spec and test polling in MCP Inspector.

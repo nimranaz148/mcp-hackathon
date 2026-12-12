@@ -31,12 +31,21 @@ Also note: this step does not make `tools/call` itself return a `resultType: "ta
 The Workflow asks `currentRole` (`src/authority.ts`) before the actions that matter: at the start (is the starter still a member?) and again at publish (is the approver still an admin, and the starter still a member?), because either may change while it waits up to 7 days. `tests/report-authority.spec.ts` changes membership after the work started and checks the next look sees it: a removed starter is refused, an approver demoted while the report waited is no longer an admin, a member of another company is refused, and a current member or admin is accepted. These run against the real test D1 database in CI.
 
 **A bug these tests were written against:** `currentRole` used to treat every role other than "member" as "admin", so a `viewer` (or any role added later) would have been an admin. It now maps only `admin` and `owner` to admin and `member` to member, and anything else gets no access (this also affects steps 14 to 20, which share the file). The live staging Worker was deployed before this fix and has not been redeployed yet.
+
 ## Screenshots
 
+- `chatgpt.png`: the 2026 sales report as a task in ChatGPT, finished building and waiting for an admin to approve it (156 orders, total 1,848,580).
 - `claude.png`: a 2026 sales report started as a **task**: it finished building and is `pending_approval`, step `waiting-for-approval`, with its task id.
 - `claude-2.png`: "Approve that report." The same task id is now `published`.
 - Both were taken against the combined staging Worker (step 20's code), where the Task is backed by the step 13 Workflow. Tasks support in clients is still rolling out, so Claude drove the task through the report tools and the task id.
+
 ## Still to do by hand
 
 1. Own D1 id, Neon branch `step-14`, migrations (0013), deploy.
 2. Test with the MCP Inspector (`tasks/get`, `tasks/update`, `tasks/cancel`), then in each client; test a 3-year report, a decline, a cancel mid-run, and a task id from another company (refused).
+
+## Reflection
+
+- **What I learned:** I learned that long work can run behind a task id that the client checks, and the job can pause to ask a question (`input_required`). Every task lookup is limited to the caller's company, so another company's id looks the same as one that does not exist.
+- **What was hard, and how I got past it:** I could not get the full Tasks spec, so the wire format follows only the overview page. I kept all the wire shapes in `src/task-wire.ts`, so corrections stay in one file, but it is not yet checked against the spec.
+- **What I will learn next on my own:** I will compare `src/task-wire.ts` with the full spec and test `tasks/get`, `tasks/update` and `tasks/cancel` in MCP Inspector.

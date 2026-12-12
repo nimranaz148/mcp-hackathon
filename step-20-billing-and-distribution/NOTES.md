@@ -36,3 +36,8 @@ Not tested here: cancelling the subscription in Stripe and watching queued work 
 2. Own D1 id, Neon branch, migrations (0016), deploy.
 3. Test-mode purchase with the test card; hit the free limit, upgrade, check `get_my_plan`; cancel in Stripe and watch an import or report stop.
 4. Work through the "still missing" list in `DISTRIBUTION.md`; screenshots; project defence is not a milestone for this step.
+## Reflection
+
+- **What I learned:** I learned that the plan should change only after a verified Stripe webhook, not just because the user asked to upgrade. Queued work must also re-check the plan when it runs.
+- **What was hard, and how I got past it:** Connecting plans, limits and Stripe takes several linked pieces. I tested the flow in Stripe test mode: the Free limit blocked paid features, and after a test-card payment the plan changed to Business.
+- **What I will learn next on my own:** I will cancel a test subscription in Stripe and check that queued imports and reports really stop.

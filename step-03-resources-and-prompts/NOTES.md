@@ -188,3 +188,9 @@ git fetch origin
 git merge origin/main --no-edit
 git push origin main --tags
 ```
+
+## Reflection
+
+- **What I learned:** I learned that the model chooses tools, the app or user chooses resources, and the user chooses prompts. The same notes data can be offered through all three.
+- **What was hard, and how I got past it:** Claude and ChatGPT on the free plan showed no resource picker or prompt menu. I tested `resources/list`, `resources/read`, `prompts/list` and `prompts/get` directly against the live server, which confirmed they work.
+- **What I will learn next on my own:** I will try MCP Inspector to see and test resources and prompts visually.

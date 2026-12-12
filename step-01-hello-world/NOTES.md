@@ -158,3 +158,9 @@ closed with *"Both tools worked successfully!"*.
 So **one server, two clients, same standard MCP**: the Worker uses only Streamable HTTP at
 `/mcp` with no Claude-only or ChatGPT-only behaviour, which is what makes both work. (Custom
 connectors in ChatGPT are not available on every plan or region; this account had it.)
+
+## Reflection
+
+- **What I learned:** I learned how to deploy a remote MCP server on Cloudflare Workers and connect the same URL to both Claude and ChatGPT. I also understood why the server creates a new `McpServer` for every request, so one user's data does not mix with another's.
+- **What was hard, and how I got past it:** `npm run dev` and `npm test` crashed on my Windows machine because of a `workerd` bug. I got past it by bundling the code with esbuild, testing it in plain Node, and then checking the live Worker after deploying.
+- **What I will learn next on my own:** I will learn to run the project on WSL2, so I can test Workers locally before deploying.

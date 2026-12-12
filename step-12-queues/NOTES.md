@@ -27,8 +27,19 @@ Today the CSV travels as text inside the tool call, so it passes through the mod
 ## Authority at run time (tested)
 
 The consumer asks `authorityNow` (`src/authority.ts`) whether the user who started the import is still a member with an allowed role, right before it writes anything. If not, the import is marked refused with a reason and nothing is written. `tests/import-authority.spec.ts` changes the user's membership after the work is queued and checks the next look sees it: a removed user is refused ("no longer a member"), a user demoted to `viewer` is refused, a member of another company cannot authorise work in this one, and a current member is allowed. These run against the real test D1 database in CI. The consumer's Neon writes are not exercised in CI (no Neon there); that part was checked by hand through the live import (`claude.png`: 3 of 7 imported, 4 failed with reasons).
+
+## Screenshots
+
+- `chatgpt.png`: the same import in ChatGPT: 7 rows, 3 imported and 4 failed, as expected.
+
 ## Still to do by hand
 
 1. `wrangler queues create order-imports` and `order-imports-dlq`; own D1 id; Neon branch `step-12`; migrations; deploy.
 2. Import `data/sample-orders.csv` in Claude/ChatGPT; expect 3 done, 4 failed with reasons.
 3. Look at both queues in the dashboard. Test: remove the user mid-import and see it refused.
+
+## Reflection
+
+- **What I learned:** I learned that long work like a bulk import should go to a queue, with the tool returning an import id right away. A message can be delivered more than once, so writes must be idempotent.
+- **What was hard, and how I got past it:** Failures needed different handling: a bad row should not be retried, but a database or network error should. Bad rows are recorded with a reason, while temporary errors are retried and go to a dead-letter queue after 3 retries. The live import gave 3 imported and 4 failed, as expected.
+- **What I will learn next on my own:** I will learn to upload files to Cloudflare R2, so large CSVs do not have to pass through the model's context.

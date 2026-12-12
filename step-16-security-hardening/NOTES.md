@@ -16,11 +16,18 @@
 
 ## Screenshots
 
+- `chatgpt.png`: the audit log read back in ChatGPT (30 recent tool calls, all succeeded).
 - `claude.png`: the audit log read back in Claude: tool calls on the company with who, what, outcome (27 succeeded, 1 failed because the plan does not include sales reports). Arguments and results are not recorded.
 - `claude-2.png`: a refused request. The user asks to remove `nimranaz14@gmail.com`, a person who belongs to a *different* company. The server refuses: that person is not a member of this company, and nothing changes.
 - `ci-tests.png`: the GitHub Actions test report for this step (security, injection and secrets tests).
+
 ## Still to do by hand
 
 1. `wrangler secret put REQUEST_STATE_SECRET` (and set it in `.dev.vars`), own D1 id, Neon branch `step-16`, migration 0015, deploy.
 2. Run the manual check at the end of `SECURITY.md` in Claude and ChatGPT; note whether each client shows the confirmation form or uses the token fallback.
 3. Fill in the test results after `npm test` on Linux/macOS.
+## Reflection
+
+- **What I learned:** I learned that sending every tool through one wrapper applies scope checks, rate limits and audit logging consistently. Destructive actions also need a human confirmation that is tied to the company, user, tool and arguments, and expires after 5 minutes.
+- **What was hard, and how I got past it:** `npm test` does not run on my Windows machine because of the `workerd` crash, so I relied on CI to run the tests (`ci-tests.png`).
+- **What I will learn next on my own:** I will learn how to rotate secrets safely without breaking the live server.
